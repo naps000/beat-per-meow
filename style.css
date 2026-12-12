@@ -1,0 +1,148 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: linear-gradient(135deg, #1a0a1a 0%, #2d1b2e 50%, #1a0a1a 100%);
+  color: #f3efe6;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.container {
+  text-align: center;
+  max-width: 420px;
+  width: 100%;
+  background: rgba(26, 28, 22, 0.7);
+  border: 1px solid #c4511a;
+  border-radius: 24px;
+  padding: 3rem 2rem;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+}
+
+h1 {
+  font-size: 2.8rem;
+  font-weight: 700;
+  letter-spacing: -1px;
+  background: linear-gradient(90deg, #f3efe6, #c4511a);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.subtitle {
+  font-size: 1.2rem;
+  color: #c4511a;
+  letter-spacing: 0.4em;
+  margin-top: 0.2rem;
+  margin-bottom: 2rem;
+}
+
+.bpm-display {
+  margin: 2rem 0;
+}
+
+#bpm {
+  font-size: 6rem;
+  font-weight: 800;
+  line-height: 1;
+  color: #f3efe6;
+  text-shadow: 0 0 30px rgba(196, 81, 26, 0.5);
+}
+
+.unit {
+  display: block;
+  font-size: 1.4rem;
+  letter-spacing: 0.3em;
+  color: #c4511a;
+  margin-top: 0.5rem;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+.big-btn {
+  font-size: 1.6rem;
+  padding: 1.2rem 2rem;
+  background: #c4511a;
+  color: #1a1c16;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 700;
+  transition: transform 0.1s, background 0.2s;
+}
+
+.big-btn:hover {
+  background: #e05a22;
+  transform: scale(1.05);
+}
+
+.big-btn:active {
+  transform: scale(0.98);
+}
+
+.slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: #aaa;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: #c4511a;
+  height: 8px;
+}
+
+.buttons {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+}
+
+.buttons button {
+  padding: 0.8rem 1.8rem;
+  border: 2px solid #c4511a;
+  background: transparent;
+  color: #f3efe6;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.buttons button:hover {
+  background: #c4511a;
+  color: #1a1c16;
+}
+
+.info {
+  margin-top: 2.5rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #ccc;
+}
+
+.tiny {
+  margin-top: 0.8rem;
+  font-size: 0.8rem;
+  opacity: 0.6;
+}
+
+@media (max-width: 480px) {
+  #bpm { font-size: 4.5rem; }
+  h1 { font-size: 2.2rem; }
+  .container { padding: 2rem 1.2rem; }
+}
