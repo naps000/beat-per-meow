@@ -34,11 +34,12 @@ const cats=colors.map((color,i)=>{
   return button;
 });
 const songs=[
+  ['Montagem Miau',132,'4..44.6.4..32.0.','4..44.7.6..54.2.','0..00.2.3..24.3.','6.64.32.0...2.3.'],
   ['Miau Funk',130,'4..44.6.4..32.0.','4..44.7.6..54.2.','0..00.2.3..24.3.','6.64.32.0...2.3.'],
   ['Purr Pop',112,'0.2.4.7...6.4...','3.2.0...2.3.2...','0.2.4.7...6.7...','5...4.3.2...0...'],
   ['Zoomies',154,'7.7.4..47.6.4.3.','2.24..3.2.0.2.4.','7.76..4.3.4.6.7.','6..54.3.2.20..4.']
 ];
-let song=0,bpm=130,playing=false,step=0,nextTime,timer;
+let song=0,bpm=132,playing=false,step=0,nextTime,timer;
 let ctx,master,sample,noise,loading;
 const wav=fetch('meow.wav').then(r=>r.arrayBuffer());
 async function unlock(){
@@ -56,7 +57,7 @@ async function unlock(){
     await ctx.resume();
     sample=await loading;
     return true;
-  }catch{ $('state').textContent='Audio unavailable · reload';return false }
+  }catch{ $('state').textContent='Audio unavailable \u00b7 reload';return false }
 }
 const pitches=[-7,-5,-4,-2,0,1,3,5,7,8];
 function voice(i,t,duration,double=false){
@@ -135,7 +136,7 @@ function beat(n,t,unit){
     voice(Number(note),t,Math.min(.55,unit*(gap<0?16-k:gap+1)*1.18+.05),bar>=8);
   }
   if(n>=188 || (n>=124&&n<128))return;
-  if([[0,3,6,10,12],[0,4,8,12],[0,3,7,8,11,14]][song].includes(k)){
+  if([[0,3,6,10,12],[0,4,8,12],[0,3,7,8,11,14],[0,3,6,10,12]][song].includes(k)){
     drum(t,176,47,.36,.95,'sine');
     const bass=[55,49,43.65,41.2][bar%4];
     drum(t+.036,bass,bass,unit*4,.37,'triangle');
@@ -146,7 +147,6 @@ function beat(n,t,unit){
   }
   if(k%2===0||bar%4===3)drum(t,7200,0,k%4===2?.11:.055,.14,'noise');
 }
-// Schedule against the audio clock so rendering delays don't change the rhythm.
 function schedule(){
   if(nextTime<ctx.currentTime)nextTime=ctx.currentTime+.01;
   while(nextTime<ctx.currentTime+.085){
@@ -168,7 +168,7 @@ function status(){
 $('play').onclick=async()=>{
   const starting=!playing;
   if(!await unlock())return;
-  if(!$('video').hidden || $('library').open || (starting&&playing))return;
+  if($('library').open || (starting&&playing))return;
   playing=!playing;
   if(playing){
     nextTime=ctx.currentTime+.025;
@@ -231,12 +231,12 @@ $('help').onclick=()=>dialog.showModal();
 $('close').onclick=()=>dialog.close();
 document.onkeydown=e=>{
   if(e.metaKey||e.ctrlKey||e.altKey||dialog.open||$('library').open||e.repeat)return;
-  if(e.code==='Space' && $('video').hidden){e.preventDefault();$('play').click()}
+  if(e.code==='Space'){e.preventDefault();$('play').click()}
   else cats[keys.indexOf(e.key.toUpperCase())]?.click();
 };
 function entry(i,live){
   const row=document.createElement('div'),id=auto?group*10+i:lead;
-  row.innerHTML=`<img src="cats/${id}.webp" alt="">${names[id]}<span style="color:#${colors[i]}">${keys[i]} ♪</span>`;
+  row.innerHTML=`<img src="cats/${id}.webp" alt="">${names[id]}<span style="color:#${colors[i]}">${keys[i]} \u266a</span>`;
   if(live)$('feed').prepend(row);
   else $('feed').append(row);
   if($('feed').children.length>24)$('feed').lastChild.remove();
@@ -250,7 +250,7 @@ function cast(g){
   group=(g+5)%5;
   if(!auto)lead=group*10+lead%10;
   highlight();
-  $('range').textContent=(group*10+1)+'–'+(group*10+10)+' / 50';
+  $('range').textContent=(group*10+1)+'\u2013'+(group*10+10)+' / 50';
   cats.forEach((cat,i)=>{
     const id=group*10+i;
     cat.querySelector('img').src='cats/'+id+'.webp';
@@ -298,7 +298,7 @@ function draw(){
   const pos=cursor+(reduced.matches?0:fraction);
   $('rate').textContent=bpm;
   $('beat').textContent=((4-cursor%4-fraction)*unit).toFixed(2);
-  $('phase').textContent=playing?'● Playing':'Paused';
+  $('phase').textContent=playing?'\u25cf Playing':'Paused';
   const dx=w<550?14:Math.max(15,w/68),head=Math.round(w*.29);
   const y=i=>h-54-i*(h-115)/9;
   pen.font='11px monospace';
@@ -353,19 +353,14 @@ $('songs').onclick=()=>{
   status();
   library.showModal();
 };
-$('choose').onclick=$('songs').onclick;
 $('dismiss').onclick=()=>library.close();
 library.onclose=()=>{
-
   if(resumeTrack&&!playing)$('play').click();
 };
 songs.forEach(([name,speed],i)=>{
   const button=document.createElement('button');
   button.innerHTML=`${name}<small>${speed} BPM</small>`;
   button.onclick=()=>{
-    $('screen').replaceChildren();
-    $('video').hidden=true;
-    document.body.classList.remove('external');
     song=i;
     select(0);
     resumeTrack=true;
@@ -373,17 +368,3 @@ songs.forEach(([name,speed],i)=>{
   };
   $('tracks').append(button);
 });
-$('miau').onclick=()=>{
-  resumeTrack=false;
-  if(library.open)library.close();
-  if(!$('video').hidden)return;
-  document.body.classList.add('external');
-  const frame=document.createElement('iframe');
-  frame.title='Montagem Miau (Meow Meow Song)';
-  frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
-  frame.referrerPolicy='strict-origin-when-cross-origin';
-  frame.src='https://www.youtube-nocookie.com/embed/B_DUFF8_5CY?autoplay=1&playsinline=1&loop=1&playlist=B_DUFF8_5CY';
-  $('video').hidden=false;
-  $('screen').append(frame);
-};
-$('miau').click();
