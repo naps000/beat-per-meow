@@ -39,7 +39,7 @@ const songs=[
   ['Purr Pop',112,'0.2.4.7...6.4...','3.2.0...2.3.2...','0.2.4.7...6.7...','5...4.3.2...0...'],
   ['Zoomies',154,'7.7.4..47.6.4.3.','2.24..3.2.0.2.4.','7.76..4.3.4.6.7.','6..54.3.2.20..4.']
 ];
-let song=0,bpm=132,playing=false,step=0,nextTime,timer;
+let song=0,bpm=132,playing=false,step=0,nextTime,timer,ytPlayer,lastStep=-1;
 let ctx,master,sample,noise,loading;
 const wav=fetch('meow.wav').then(r=>r.arrayBuffer());
 async function unlock(){
@@ -92,62 +92,36 @@ function voice(i,t,duration,double=false){
     cat.classList.add('sing');
   },Math.max(0,(t-ctx.currentTime)*1000));
 }
-function drum(t,freq,end,len,level,type){
-  const gain=ctx.createGain();
-  let src;
-  if(type==='noise'){
-    src=ctx.createBufferSource();
-    src.buffer=noise;
-    const filter=ctx.createBiquadFilter();
-    filter.type='highpass';
-    filter.frequency.value=freq;
-    src.connect(filter).connect(gain);
-  }else{
-    src=ctx.createOscillator();
-    src.type=type;
-    src.frequency.setValueAtTime(freq,t);
-    src.frequency.exponentialRampToValueAtTime(end,t+len*.29);
-    src.connect(gain);
-  }
-  gain.connect(master);
-  gain.gain.setValueAtTime(0,t);
-  gain.gain.linearRampToValueAtTime(level,t+.004);
-  gain.gain.exponentialRampToValueAtTime(.0001,t+len);
-  src.start(t);
-  src.stop(t+len);
-}
 const chorus=['7.7.4..47.7.9.8.','7.7.4.42..3.4...','8.8.5..58.8.9.7.','6.64.32.0...2.3.'];
 function patternAt(n){
   const bar=Math.floor(n/16);
   return bar>=8?chorus[bar-8]:songs[song][2+[0,1,0,3,2,1,0,3][bar]];
 }
-function beat(n,t,unit){
-  const bar=Math.floor(n/16), k=n%16;
+function triggerAt(n){
+  const k=n%16, bar=Math.floor(n/16);
   const pattern=patternAt(n);
-  setTimeout(()=>{
-    cursor=n;
-    anchor=t;
-    if(n%64===0 && auto)cast((loops-1)*3+n/64);
-    section();
-  },Math.max(0,(t-ctx.currentTime)*1000));
   const note=pattern[k];
   if(note!=='.'){
     const gap=pattern.slice(k+1).search(/\d/);
-    voice(Number(note),t,Math.min(.55,unit*(gap<0?16-k:gap+1)*1.18+.05),bar>=8);
+    const unit=15/bpm;
+    voice(Number(note),ctx.currentTime,Math.min(.55,unit*(gap<0?16-k:gap+1)*1.18+.05),bar>=8);
   }
-  if(n>=188 || (n>=124&&n<128))return;
-  if([[0,3,6,10,12],[0,4,8,12],[0,3,7,8,11,14],[0,3,6,10,12]][song].includes(k)){
-    drum(t,176,47,.36,.95,'sine');
-    const bass=[55,49,43.65,41.2][bar%4];
-    drum(t+.036,bass,bass,unit*4,.37,'triangle');
+}
+function syncFromYT(){
+  if(!ytPlayer || song!==0)return;
+  const t=ytPlayer.getCurrentTime?ytPlayer.getCurrentTime():0;
+  const unit=15/bpm;
+  const n=Math.floor(t/unit)%192;
+  if(n!==lastStep){
+    for(let s=lastStep+1;s<=n;s++)triggerAt(s);
+    lastStep=n;
+    cursor=n;
+    anchor=ctx?ctx.currentTime:0;
+    section();
   }
-  if(k===4||k===12||(bar%2&&k===15)){
-    drum(t,1300,0,.17,.38,'noise');
-    drum(t,320,185,.15,.25,'sine');
-  }
-  if(k%2===0||bar%4===3)drum(t,7200,0,k%4===2?.11:.055,.14,'noise');
 }
 function schedule(){
+  if(song===0){syncFromYT();return}
   if(nextTime<ctx.currentTime)nextTime=ctx.currentTime+.01;
   while(nextTime<ctx.currentTime+.085){
     if(step===192){
@@ -156,7 +130,10 @@ function schedule(){
       if(!repeating)select(1,true);
     }
     const unit=15/bpm;
-    beat(step++,nextTime,unit);
+    triggerAt(step);
+    cursor=step;
+    anchor=nextTime;
+    step++;
     nextTime+=unit;
   }
 }
@@ -166,15 +143,18 @@ function status(){
   $('state').textContent=playing?'Now playing':step?'Paused':'Tap to play';
 }
 $('play').onclick=async()=>{
-  const starting=!playing;
   if(!await unlock())return;
-  if($('library').open || (starting&&playing))return;
-  playing=!playing;
-  if(playing){
-    nextTime=ctx.currentTime+.025;
-    schedule();
-    timer=setInterval(schedule,25);
-  }else clearInterval(timer);
+  if(song===0 && ytPlayer){
+    if(playing)ytPlayer.pauseVideo();else ytPlayer.playVideo();
+    playing=!playing;
+  }else{
+    playing=!playing;
+    if(playing){
+      nextTime=ctx.currentTime+.025;
+      schedule();
+      timer=setInterval(schedule,25);
+    }else clearInterval(timer);
+  }
   status();
 };
 let repeating=true,shuffle=false;
@@ -187,6 +167,7 @@ $('shuffle').onclick=()=>{shuffle=!shuffle;if(shuffle)repeating=false;modes()};
 function tempo(value){
   bpm=Math.min(240,Math.max(40,Math.round(value)));
   $('speed').textContent=bpm;
+  $('rate').textContent=bpm;
 }
 function select(dir,automatic=false){
   if(shuffle&&dir===1)dir=Math.random()<.5?1:-1;
@@ -194,9 +175,12 @@ function select(dir,automatic=false){
   $('title').textContent=songs[song][0];
   highlight();
   if(!automatic)tempo(songs[song][1]);
-  step=cursor=0;
+  step=cursor=0;lastStep=-1;
   section();
   if(!total)cast(group);
+  $('yt-container').style.display=song===0?'block':'none';
+  if(song===0 && ytPlayer && playing)ytPlayer.playVideo();
+  else if(ytPlayer)ytPlayer.pauseVideo();
   status();
 }
 
@@ -273,8 +257,12 @@ function section(){
   $('chorus').ariaPressed=String(cursor>=128);
 }
 function jump(n){
-  step=cursor=n;
+  step=cursor=n;lastStep=n-1;
   section();
+  if(song===0 && ytPlayer){
+    const unit=15/bpm;
+    ytPlayer.seekTo(n*unit,true);
+  }
   if(!playing)$('play').click();
 }
 $('verse').onclick=()=>jump(0);
@@ -294,7 +282,7 @@ function draw(){
   }
   pen.clearRect(0,0,w,h);
   const unit=15/bpm;
-  const fraction=playing?Math.min(1,Math.max(0,(ctx.currentTime-anchor)/unit)):0;
+  const fraction=playing?Math.min(1,Math.max(0,(ctx?ctx.currentTime-anchor:0)/unit)):0;
   const pos=cursor+(reduced.matches?0:fraction);
   $('rate').textContent=bpm;
   $('beat').textContent=((4-cursor%4-fraction)*unit).toFixed(2);
@@ -340,6 +328,7 @@ function draw(){
 let last=0;
 function frame(time){
   if(time-last>(playing?16:220)){draw();last=time}
+  if(song===0 && playing)syncFromYT();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -349,6 +338,7 @@ let resumeTrack=false;
 $('songs').onclick=()=>{
   resumeTrack=playing;
   playing=false;
+  if(ytPlayer)ytPlayer.pauseVideo();
   clearInterval(timer);
   status();
   library.showModal();
@@ -368,3 +358,17 @@ songs.forEach(([name,speed],i)=>{
   };
   $('tracks').append(button);
 });
+
+function onYouTubeIframeAPIReady(){
+  ytPlayer=new YT.Player('yt-player',{
+    height:'200',
+    width:'100%',
+    videoId:'B_DUFF8_5CY',
+    playerVars:{autoplay:0,loop:1,playlist:'B_DUFF8_5CY',playsinline:1},
+    events:{onReady:()=>{},onStateChange:e=>{
+      if(e.data===YT.PlayerState.PLAYING){playing=true;status()}
+      if(e.data===YT.PlayerState.PAUSED){playing=false;status()}
+    }}
+  });
+}
+window.onYouTubeIframeAPIReady=onYouTubeIframeAPIReady;
