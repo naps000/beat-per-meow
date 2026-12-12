@@ -147,8 +147,14 @@ main{padding:12px 0;width:93%}
 #copyAddress{gap:10px;border:1px solid #363639;background:#151517;border-radius:12px;padding:10px 13px;font-size:14px}
 #copyAddress span{color:var(--pink);min-width:45px}
 #copyAddress code{font-size:13px;overflow-wrap:anywhere}
-@media(max-width:1050px){
+@media(max-width:1180px){
   header{height:auto;flex-wrap:wrap;padding-block:10px;row-gap:8px}
-  #copyAddress{order:1;margin:auto;max-width:100%;padding:9px 7px;gap:5px}
+  #copyAddress{padding:9px 7px;gap:5px}
   #copyAddress code{font-size:clamp(11px,1.95vw,13px)}
 }
+.token{display:flex;align-items:stretch;gap:8px;min-width:0}
+#copyAddress{min-width:0}
+.buy{display:flex;align-items:center;justify-content:center;padding:0 17px;min-height:42px;background:var(--pink);border-radius:12px;color:#151016;font-weight:600;text-decoration:none;white-space:nowrap}
+.buy:hover,.buy:focus-visible{background:#ffb5db}
+@media(max-width:1180px){.token{order:1;width:100%;justify-content:center}}
+@media(max-width:480px){.buy{padding:0 12px}}
