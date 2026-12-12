@@ -2,7 +2,7 @@
 
 Static web app. Serve the repository root with `python3 -m http.server 8080` or deploy the root as a static site on Vercel. No build, dependencies or environment variables required.
 
-Each visit picks a solo cat. The player requests autoplay and may need a click on Play for browser audio permission. Tap cats to switch soloists or enable Choir for automatic rotation. The arrows beside Choir browse five sets of ten. The song controls switch tracks. Tap BPM to set tempo.
+Each visit opens Montagem Miau by default and picks a solo cat. Use Change song to switch to a built-in track. The player requests autoplay and may need a click on Play for browser audio permission. Tap cats to switch soloists or enable Choir for automatic rotation. The arrows beside Choir browse five sets of ten. The song controls switch tracks. Tap BPM to set tempo.
 
 ## Handoff
 

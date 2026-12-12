@@ -168,7 +168,7 @@ function status(){
 $('play').onclick=async()=>{
   const starting=!playing;
   if(!await unlock())return;
-  if($('library').open || (starting&&playing))return;
+  if(!$('video').hidden || $('library').open || (starting&&playing))return;
   playing=!playing;
   if(playing){
     nextTime=ctx.currentTime+.025;
@@ -231,7 +231,7 @@ $('help').onclick=()=>dialog.showModal();
 $('close').onclick=()=>dialog.close();
 document.onkeydown=e=>{
   if(e.metaKey||e.ctrlKey||e.altKey||dialog.open||$('library').open||e.repeat)return;
-  if(e.code==='Space'){e.preventDefault();$('play').click()}
+  if(e.code==='Space' && $('video').hidden){e.preventDefault();$('play').click()}
   else cats[keys.indexOf(e.key.toUpperCase())]?.click();
 };
 function entry(i,live){
@@ -344,16 +344,6 @@ function frame(time){
 }
 requestAnimationFrame(frame);
 
-// Browsers can suspend AudioContext until the first trusted interaction.
-function startOnGesture(){
-  if(!playing)$('play').click();
-}
-document.addEventListener('click',e=>{
-  if(!e.target.closest('#songs,#play,#chorus,#verse,#sound,#help')&&!step&&!playing)startOnGesture();
-},{once:true});
-$('play').click();
-
-// Load YouTube only when the visitor selects the external track.
 const library=$('library');
 let resumeTrack=false;
 $('songs').onclick=()=>{
@@ -363,16 +353,19 @@ $('songs').onclick=()=>{
   status();
   library.showModal();
 };
+$('choose').onclick=$('songs').onclick;
 $('dismiss').onclick=()=>library.close();
 library.onclose=()=>{
-  $('screen').replaceChildren();
-  $('video').hidden=true;
+
   if(resumeTrack&&!playing)$('play').click();
 };
 songs.forEach(([name,speed],i)=>{
   const button=document.createElement('button');
   button.innerHTML=`${name}<small>${speed} BPM</small>`;
   button.onclick=()=>{
+    $('screen').replaceChildren();
+    $('video').hidden=true;
+    document.body.classList.remove('external');
     song=i;
     select(0);
     resumeTrack=true;
@@ -381,7 +374,10 @@ songs.forEach(([name,speed],i)=>{
   $('tracks').append(button);
 });
 $('miau').onclick=()=>{
+  resumeTrack=false;
+  if(library.open)library.close();
   if(!$('video').hidden)return;
+  document.body.classList.add('external');
   const frame=document.createElement('iframe');
   frame.title='Montagem Miau (Meow Meow Song)';
   frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
@@ -389,5 +385,5 @@ $('miau').onclick=()=>{
   frame.src='https://www.youtube-nocookie.com/embed/B_DUFF8_5CY?autoplay=1&playsinline=1&loop=1&playlist=B_DUFF8_5CY';
   $('video').hidden=false;
   $('screen').append(frame);
-  frame.scrollIntoView({block:'nearest'});
 };
+$('miau').click();

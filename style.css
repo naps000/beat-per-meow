@@ -136,3 +136,10 @@ main{padding:12px 0;width:93%}
 #library small{margin:0;font-size:12px}
 #screen iframe{display:block;width:100%;aspect-ratio:16/9;min-height:200px;border:0;margin:14px 0}
 #video a{font-size:14px}
+.external .stats,.external .board,.external .player{display:none}
+.external main{padding-top:12px}
+#video{width:min(100%,max(520px,90svh));align-self:center;text-align:center;margin-bottom:18px}
+#video .bar{justify-content:space-between}
+#choose{color:var(--pink)}
+#screen iframe{background:#000;border-radius:12px;margin:10px 0}
+#video a{color:#c1bec6}
