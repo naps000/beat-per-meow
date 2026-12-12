@@ -214,6 +214,7 @@ const dialog=document.querySelector('dialog');
 $('help').onclick=()=>dialog.showModal();
 $('close').onclick=()=>dialog.close();
 document.onkeydown=e=>{
+  if(e.target.id==="copyAddress")return;
   if(e.metaKey||e.ctrlKey||e.altKey||dialog.open||$('library').open||e.repeat)return;
   if(e.code==='Space'){e.preventDefault();$('play').click()}
   else cats[keys.indexOf(e.key.toUpperCase())]?.click();
@@ -372,3 +373,18 @@ function onYouTubeIframeAPIReady(){
   });
 }
 window.onYouTubeIframeAPIReady=onYouTubeIframeAPIReady;
+
+const copyAddress = $('copyAddress');
+let copyReset;
+copyAddress.onclick = async () => {
+  const address = copyAddress.querySelector('code').textContent;
+  const label = copyAddress.querySelector('span');
+  try {
+    await navigator.clipboard.writeText(address);
+    label.textContent = 'Copied!';
+    clearTimeout(copyReset);
+    copyReset = setTimeout(() => label.textContent = 'Copy', 1800);
+  } catch {
+    window.prompt('Copy this address', address);
+  }
+};
