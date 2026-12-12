@@ -168,7 +168,7 @@ function status(){
 $('play').onclick=async()=>{
   const starting=!playing;
   if(!await unlock())return;
-  if(starting&&playing)return;
+  if($('library').open || (starting&&playing))return;
   playing=!playing;
   if(playing){
     nextTime=ctx.currentTime+.025;
@@ -230,7 +230,7 @@ const dialog=document.querySelector('dialog');
 $('help').onclick=()=>dialog.showModal();
 $('close').onclick=()=>dialog.close();
 document.onkeydown=e=>{
-  if(e.metaKey||e.ctrlKey||e.altKey||dialog.open||e.repeat)return;
+  if(e.metaKey||e.ctrlKey||e.altKey||dialog.open||$('library').open||e.repeat)return;
   if(e.code==='Space'){e.preventDefault();$('play').click()}
   else cats[keys.indexOf(e.key.toUpperCase())]?.click();
 };
@@ -349,6 +349,45 @@ function startOnGesture(){
   if(!playing)$('play').click();
 }
 document.addEventListener('click',e=>{
-  if(!e.target.closest('#play,#chorus,#verse,#sound,#help')&&!step&&!playing)startOnGesture();
+  if(!e.target.closest('#songs,#play,#chorus,#verse,#sound,#help')&&!step&&!playing)startOnGesture();
 },{once:true});
 $('play').click();
+
+// Load YouTube only when the visitor selects the external track.
+const library=$('library');
+let resumeTrack=false;
+$('songs').onclick=()=>{
+  resumeTrack=playing;
+  playing=false;
+  clearInterval(timer);
+  status();
+  library.showModal();
+};
+$('dismiss').onclick=()=>library.close();
+library.onclose=()=>{
+  $('screen').replaceChildren();
+  $('video').hidden=true;
+  if(resumeTrack&&!playing)$('play').click();
+};
+songs.forEach(([name,speed],i)=>{
+  const button=document.createElement('button');
+  button.innerHTML=`${name}<small>${speed} BPM</small>`;
+  button.onclick=()=>{
+    song=i;
+    select(0);
+    resumeTrack=true;
+    library.close();
+  };
+  $('tracks').append(button);
+});
+$('miau').onclick=()=>{
+  if(!$('video').hidden)return;
+  const frame=document.createElement('iframe');
+  frame.title='Montagem Miau (Meow Meow Song)';
+  frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+  frame.referrerPolicy='strict-origin-when-cross-origin';
+  frame.src='https://www.youtube-nocookie.com/embed/B_DUFF8_5CY?autoplay=1&playsinline=1&loop=1&playlist=B_DUFF8_5CY';
+  $('video').hidden=false;
+  $('screen').append(frame);
+  frame.scrollIntoView({block:'nearest'});
+};

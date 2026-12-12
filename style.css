@@ -129,3 +129,10 @@ main{padding:12px 0;width:93%}
 .lead kbd{background:var(--pink);color:#111}
 #leadName{color:var(--pink)}
 @media(min-width:741px) and (max-height:760px){main{padding:10px 0}.board{margin:12px 0}}
+#songs{justify-content:flex-start;text-align:left}
+#library{width:min(94%,620px);padding:20px}
+#dismiss{float:right;font-size:25px;width:32px}
+#tracks button,#miau{width:100%;justify-content:space-between;padding:14px 0;border-bottom:1px solid #333}
+#library small{margin:0;font-size:12px}
+#screen iframe{display:block;width:100%;aspect-ratio:16/9;min-height:200px;border:0;margin:14px 0}
+#video a{font-size:14px}

@@ -7,7 +7,7 @@ Each visit picks a solo cat. The player requests autoplay and may need a click o
 ## Handoff
 
 - index.html and style.css define the responsive layout. script.js includes the Web Audio scheduler, song patterns, chart renderer and controls.
-- Each pattern contains 16 sixteenth notes. Digits select pitches and dots indicate rests. Each 48-beat loop contains eight verse bars and four original chorus bars. No YouTube audio is included.
+- Each pattern contains 16 sixteenth notes. Digits select pitches and dots indicate rests. Each 48-beat loop contains eight verse bars and four original chorus bars. Tap the current track title to open Songs. Montagem Miau uses a separate looping YouTube embed with a direct link fallback. Local playback and the chart pause while the picker is open.
 - The 50 generated meme-inspired WebP images are indexed from 0 to 49. The cats share a pitched meow sample.
 - Test with autoplay allowed and blocked. Verify Play, Pause, Chorus, switching soloists, Choir, tempo and wraparound after beat 48 on phone and desktop sizes.
 - Fredoka is distributed under the SIL Open Font License in OFL.txt. [Meow](https://assets.scratch.mit.edu/internalapi/asset/83c36d806dc92327b9e7049a565c6bff.wav/get) by the Scratch Team is used under [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). Pitch and timing changes happen at playback.
