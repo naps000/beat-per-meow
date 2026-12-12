@@ -6,6 +6,17 @@ Each visit opens Montagem Miau by default and picks a solo cat. Use Change song 
 
 ## Handoff
 
+### Pending correction from the owner
+
+**Use [Montagem Miau](https://www.youtube.com/watch?v=B_DUFF8_5CY) as the actual beat for the default cat player.** The current standalone video hides the chart and stops the cat sequencer. That misses the requested experience.
+
+- Map the full song, including the chorus, to timed beats and meow notes. Use those events to drive the scrolling chart, cat reactions, meow feed and counters. Keep Miau Funk as a separate selectable song.
+- Keep the chart visible on phones and desktops. Start with a random solo cat and preserve all 50 cats, manual play and Choir mode.
+- Synchronize to the song position through pauses, seeks and loop restarts. Avoid layering an unrelated metronome or Miau Funk over the track.
+- The YouTube iframe provides playback time but no raw audio for beat analysis. Verify timing against the recording using a timed transcription or a supplied audio file. This session could not access YouTube playback. Check the chorus and loop transition by ear before marking this complete.
+
+### Current implementation
+
 - index.html and style.css define the responsive layout. script.js includes the Web Audio scheduler, song patterns, chart renderer and controls.
 - Each pattern contains 16 sixteenth notes. Digits select pitches and dots indicate rests. Each 48-beat loop contains eight verse bars and four original chorus bars. Tap the current track title to open Songs. Montagem Miau uses a separate looping YouTube embed with a direct link fallback. Local playback and the chart pause while the picker is open.
 - The 50 generated meme-inspired WebP images are indexed from 0 to 49. The cats share a pitched meow sample.
