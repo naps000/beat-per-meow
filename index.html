@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beat Per Meow — BPM</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐱</text></svg>">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Beat Per Meow</h1>
+      <p class="subtitle">BPM</p>
+    </header>
+
+    <div class="bpm-display">
+      <span id="bpm">120</span>
+      <span class="unit">BPM</span>
+    </div>
+
+    <div class="controls">
+      <button id="tap" class="big-btn">🐱 Tap Meow</button>
+      <div class="slider-row">
+        <label>Tempo</label>
+        <input type="range" id="tempo" min="40" max="240" value="120">
+      </div>
+      <div class="buttons">
+        <button id="start">Start</button>
+        <button id="stop">Stop</button>
+      </div>
+    </div>
+
+    <div class="info">
+      <p>Tap the cat to set your tempo. Or slide and hit Start for a steady meow beat.</p>
+      <p class="tiny">Every beat is a meow. Because why not.</p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
